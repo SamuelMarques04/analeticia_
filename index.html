@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PsicoSystem — Ana Letícia</title>
+<meta name="claude:search" content="Sistema de gestão para consultório de psicologia com login. Permite cadastrar pacientes, preencher anamnese, registrar conceitualização cognitiva, marcar horários repetidos na agenda e gerar declarações, atestados, relatórios, laudos e pareceres.">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#4A148C;--primary-light:#EFE3F8;--primary-dark:#2E0A57;
+  --bg:#F8F5FB;--surface:#fff;--surface-2:#F3ECF9;
+  --text:#1E1B2E;--text-s:#6B647E;--text-m:#9B94AD;
+  --border:#E4DAEE;--border-s:#CDBEDF;
+  --success:#1D9E75;--success-bg:#E1F5EE;
+  --warning:#BA7517;--warning-bg:#FAEEDA;
+  --danger:#A32D2D;--danger-bg:#FCEBEB;
+  --r:10px;--r-lg:16px;
+  --shadow:0 1px 4px rgba(74,20,140,.08),0 0 0 .5px rgba(74,20,140,.1);
+}
+body{background:var(--bg);font-family:'Inter',sans-serif;font-size:15px;line-height:1.6;color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:'Lora',serif;font-weight:600;color:var(--text)}
+h1{font-size:24px}h2{font-size:20px}h3{font-size:17px}h4{font-size:15px}
+p{color:var(--text-s)}
+
+/* Layout */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;position:fixed;left:0;top:0;height:100vh;background:var(--primary-dark);border-right:none;display:flex;flex-direction:column;z-index:100}
+.main{flex:1;margin-left:220px;padding:28px 32px}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+
+/* Sidebar */
+.sidebar-logo{padding:18px 16px 14px;border-bottom:.5px solid rgba(255,255,255,.14);display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:rgba(255,255,255,.16);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-title{font-family:'Lora',serif;font-size:14px;font-weight:600;color:#fff}
+.logo-sub{font-size:11px;color:rgba(255,255,255,.6)}
+.sidebar-nav{flex:1;padding:12px 10px}
+.nav-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.5);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px 8px}
+.nav-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;color:rgba(255,255,255,.75);text-decoration:none;margin-bottom:2px;transition:all .12s;cursor:pointer;border:none;background:none;width:100%;font-family:'Inter',sans-serif}
+.nav-link:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-link.active{background:rgba(255,255,255,.18);color:#fff}
+.sidebar-footer{padding:12px;border-top:.5px solid rgba(255,255,255,.14)}
+.sidebar-footer .btn-ghost{color:rgba(255,255,255,.75)}
+.sidebar-footer .btn-ghost:hover{background:rgba(255,255,255,.1);color:#fff}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:'Inter',sans-serif;transition:all .14s;white-space:nowrap}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}
+.btn-secondary{background:var(--surface);color:var(--text);border:.5px solid var(--border-s)}.btn-secondary:hover{background:var(--surface-2)}
+.btn-ghost{background:transparent;color:var(--text-s)}.btn-ghost:hover{background:var(--surface-2);color:var(--text)}
+.btn-danger{background:var(--danger-bg);color:var(--danger)}.btn-danger:hover{background:#f7d0d0}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-lg{padding:11px 24px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-full{width:100%;justify-content:center}
+
+/* Forms */
+label{display:block;font-size:12px;font-weight:500;color:var(--text-s);margin-bottom:4px}
+input,textarea,select{width:100%;padding:8px 12px;border:.5px solid var(--border-s);border-radius:var(--r);font-size:13px;font-family:'Inter',sans-serif;color:var(--text);background:var(--surface);transition:border-color .14s,box-shadow .14s;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(74,20,140,.14)}
+input::placeholder,textarea::placeholder{color:var(--text-m)}
+textarea{resize:vertical;min-height:90px}
+.form-group{margin-bottom:14px}
+.form-row{display:grid;gap:12px}
+.cols-2{grid-template-columns:1fr 1fr}
+
+/* Card */
+.card{background:var(--surface);border-radius:var(--r-lg);border:.5px solid var(--border);box-shadow:var(--shadow);padding:20px 22px}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:500}
+.badge-purple{background:var(--primary-light);color:var(--primary-dark)}
+.badge-warning{background:var(--warning-bg);color:var(--warning)}
+.badge-gray{background:#f0eef6;color:var(--text-s)}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(30,27,46,.5);z-index:1000;display:none;align-items:center;justify-content:center;padding:24px}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--r-lg);width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:26px}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:.5px solid var(--border)}
+
+/* Alert */
+.alert{padding:10px 14px;border-radius:var(--r);font-size:13px;margin-bottom:14px}
+.alert-danger{background:var(--danger-bg);color:var(--danger)}
+.alert-success{background:var(--success-bg);color:var(--success)}
+
+/* Spinner */
+.spinner{width:22px;height:22px;border:2.5px solid var(--primary-light);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;margin:60px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Avatar */
+.avatar{border-radius:50%;background:var(--primary-light);color:var(--primary-dark);display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0}
+
+/* Utils */
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}
+.gap-2{gap:8px}.mt-4{margin-top:16px}.mb-4{margin-bottom:16px}
+.hidden{display:none!important}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+
+/* Stat card */
+.stat-card{background:var(--surface);border-radius:var(--r-lg);border:.5px solid var(--border);box-shadow:var(--shadow);padding:16px 18px}
+.stat-label{font-size:12px;color:var(--text-m);margin-bottom:10px}
+.stat-num{font-size:28px;font-family:'Lora',serif;font-weight:600}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;border-bottom:.5px solid var(--border);margin-bottom:20px;overflow-x:auto}
+.tab-btn{display:flex;align-items:center;gap:6px;padding:9px 14px;border:none;background:none;font-size:13px;font-weight:500;cursor:pointer;color:var(--text-s);border-bottom:2px solid transparent;margin-bottom:-.5px;font-family:'Inter',sans-serif;transition:all .12s;white-space:nowrap}
+.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+/* Accordion */
+.accordion{border:.5px solid var(--border);border-radius:var(--r-lg);background:var(--surface);margin-bottom:10px;overflow:hidden}
+.accordion-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;cursor:pointer;font-size:14px;font-weight:500}
+.accordion-head:hover{background:var(--bg)}
+.accordion-body{padding:0 18px 16px;border-top:.5px solid var(--border);display:none}
+.accordion.open .accordion-body{display:block}
+
+/* Session card */
+.session-card{border:.5px solid var(--border);border-radius:var(--r-lg);background:var(--surface);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
+.session-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer}
+.session-body{padding:14px 18px;border-top:.5px solid var(--border);display:none}
+
+/* Calendar */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-day-label{text-align:center;font-size:10px;font-weight:600;color:var(--text-m);padding:4px 0}
+.cal-day{aspect-ratio:1;border:none;background:none;border-radius:8px;font-size:12px;cursor:pointer;position:relative;font-family:'Inter',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cal-day:hover{background:var(--bg)}
+.cal-day.today{background:var(--primary-light);color:var(--primary-dark);font-weight:600}
+.cal-day.selected{background:var(--primary);color:#fff;font-weight:600}
+.cal-dot{width:4px;height:4px;border-radius:50%;background:var(--primary);position:absolute;bottom:4px}
+.cal-day.selected .cal-dot{background:rgba(255,255,255,.8)}
+
+/* List row */
+.list-row{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:.5px solid var(--border);cursor:pointer;transition:background .1s;text-decoration:none}
+.list-row:last-child{border-bottom:none}
+.list-row:hover{background:var(--bg)}
+
+/* Empty */
+.empty{text-align:center;padding:40px 16px;color:var(--text-m)}
+.empty p{font-size:13px;margin-top:6px}
+
+/* Pages */
+.page{display:none}
+.page.active{display:block}
+
+/* Registros (abas de conceitualização) */
+.reg-item{border:.5px solid var(--border);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow);padding:14px 18px;margin-bottom:10px}
+.reg-data{font-size:11px;font-weight:600;color:var(--primary);margin-bottom:6px}
+.reg-texto{font-size:14px;color:var(--text);white-space:pre-wrap}
+.info-box{background:var(--primary-light);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;font-size:13px;color:var(--text)}
+.info-box strong{color:var(--primary-dark)}
+.info-box ul{margin:8px 0 0 18px;color:var(--text-s)}
+.info-box li{margin-bottom:3px}
+.rep-resumo{font-size:12px;color:var(--primary);margin-top:-6px;margin-bottom:12px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);cursor:pointer;margin-bottom:0}
+.chk input{width:auto}
+
+.toast{position:fixed;bottom:24px;right:24px;background:var(--primary-dark);color:#fff;padding:10px 16px;border-radius:var(--r);font-size:13px;opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none;z-index:2000}
+.toast.show{opacity:1;transform:none}
+
+/* Login */
+.login-wrap{min-height:100vh;background:linear-gradient(135deg,#f8f5fb,#e9dcf5);display:flex;align-items:center;justify-content:center;padding:24px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     LOGIN
+════════════════════════════════════════════ -->
+<div id="pLogin" class="login-wrap">
+  <div style="width:100%;max-width:380px">
+    <div style="text-align:center;margin-bottom:32px">
+      <div style="width:54px;height:54px;background:var(--primary);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </div>
+      <h1 style="font-size:22px;margin-bottom:4px">PsicoSystem</h1>
+      <p style="font-size:13px;color:var(--text-m)">Sistema de gestão — Ana Letícia</p>
+    </div>
+    <div class="card" style="padding:28px">
+      <h2 style="font-size:17px;margin-bottom:4px">Entrar</h2>
+      <p style="font-size:12px;color:var(--text-m);margin-bottom:20px">Acesse com suas credenciais</p>
+      <div id="loginErro" class="alert alert-danger hidden"></div>
+      <div class="form-group"><label>E-mail</label><input id="loginEmail" type="email" placeholder="seu@email.com"/></div>
+      <div class="form-group"><label>Senha</label><input id="loginSenha" type="password" placeholder="••••••••"/></div>
+      <button class="btn btn-primary btn-lg btn-full mt-4" onclick="doLogin()">Entrar</button>
+    </div>
+    <p style="font-size:11px;color:var(--text-m);text-align:center;margin-top:16px">Sistema restrito — acesso somente autorizado</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     APP (sidebar + conteúdo)
+════════════════════════════════════════════ -->
+<div id="pApp" class="layout hidden">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </div>
+      <div><div class="logo-title">PsicoSystem</div><div class="logo-sub">Ana Letícia</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Menu</div>
+      <button class="nav-link active" id="nav-dashboard" onclick="navTo('dashboard')">🏠 Dashboard</button>
+      <button class="nav-link" id="nav-pacientes" onclick="navTo('pacientes')">👥 Pacientes</button>
+      <button class="nav-link" id="nav-agenda" onclick="navTo('agenda')">📅 Agenda</button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost btn-sm btn-full" style="justify-content:flex-start" onclick="doLogout()">🚪 Sair</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- Dashboard -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div><h1 id="saudacao"></h1><p id="dataHoje" style="font-size:13px;color:var(--text-m)"></p></div>
+        <button class="btn btn-primary" onclick="navTo('agenda')">+ Novo agendamento</button>
+      </div>
+      <div class="grid-4 mb-4" id="stats"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="flex items-center justify-between mb-4">
+            <h3 style="font-size:15px">Próximas sessões</h3>
+            <button class="btn btn-ghost btn-sm" onclick="navTo('agenda')">Ver agenda →</button>
+          </div>
+          <div id="dashProximas"></div>
+        </div>
+        <div class="card">
+          <div class="flex items-center justify-between mb-4">
+            <h3 style="font-size:15px">Pacientes recentes</h3>
+            <button class="btn btn-ghost btn-sm" onclick="navTo('pacientes')">Ver todos →</button>
+          </div>
+          <div id="dashRecentes"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pacientes -->
+    <div id="page-pacientes" class="page">
+      <div class="page-header">
+        <div><h1>Pacientes</h1><p id="pacSubtitulo" style="font-size:13px;color:var(--text-m)"></p></div>
+        <button class="btn btn-primary" onclick="abrirModalPac()">+ Novo paciente</button>
+      </div>
+      <div style="position:relative;margin-bottom:18px">
+        <input id="buscaPac" type="text" placeholder="Buscar por nome ou CPF..." style="padding-left:36px" oninput="filtrarPac()"/>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text-m)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:11px;top:50%;transform:translateY(-50%)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <div id="listaPac"></div>
+    </div>
+
+    <!-- Paciente detalhe -->
+    <div id="page-paciente" class="page">
+      <button class="btn btn-ghost btn-sm mb-4" onclick="navTo('pacientes')" style="margin-bottom:16px">← Pacientes</button>
+      <div id="pacCabecalho"></div>
+      <div class="tabs" id="pacTabs"></div>
+      <div id="abaFicha" class="aba-pane"></div>
+      <div id="abaAnamnese" class="aba-pane hidden"></div>
+      <div id="abaConcitualizacao" class="aba-pane hidden"></div>
+      <div id="abaRegistros" class="aba-pane hidden"></div>
+      <div id="abaSessoes" class="aba-pane hidden"></div>
+      <div id="abaDocumentos" class="aba-pane hidden"></div>
+    </div>
+
+    <!-- Agenda -->
+    <div id="page-agenda" class="page">
+      <div class="page-header">
+        <div><h1>Agenda</h1><p style="font-size:13px;color:var(--text-m)">Gerenciamento de sessões</p></div>
+        <button class="btn btn-primary" onclick="abrirNovoAg()">+ Novo agendamento</button>
+      </div>
+      <div class="grid-2" style="align-items:start;gap:18px">
+        <div class="card">
+          <div class="flex items-center justify-between mb-4">
+            <button class="btn btn-ghost btn-sm" onclick="mudarMes(-1)">←</button>
+            <h3 id="tituloMes" style="font-size:15px;text-transform:capitalize"></h3>
+            <button class="btn btn-ghost btn-sm" onclick="mudarMes(1)">→</button>
+          </div>
+          <div class="cal-grid" id="semLabels"></div>
+          <div class="cal-grid" id="calGrid" style="margin-top:2px"></div>
+        </div>
+        <div class="card">
+          <h3 id="tituloDia" style="font-size:14px;margin-bottom:2px;text-transform:capitalize"></h3>
+          <p id="subDia" style="font-size:12px;color:var(--text-m);margin-bottom:16px"></p>
+          <div id="listaDia"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══ MODAIS ═══ -->
+
+<!-- Modal Paciente -->
+<div class="modal-backdrop" id="modalPac">
+  <div class="modal">
+    <div class="modal-header"><h3 id="modalPacTitulo">Novo paciente</h3><button class="btn btn-ghost btn-sm" onclick="fecharModalPac()">✕</button></div>
+    <div id="modalPacErro" class="alert alert-danger hidden"></div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Tipo *</label><select id="pTipo"><option value="adulto">Adulto</option><option value="adolescente">Adolescente</option></select></div>
+      <div class="form-group"><label>Nome completo *</label><input id="pNome" placeholder="Nome do paciente"/></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>CPF</label><input id="pCpf" placeholder="000.000.000-00"/></div>
+      <div class="form-group"><label>Data de nascimento</label><input id="pNasc" type="date"/></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Estado civil</label>
+        <select id="pEstCivil"><option value="">Selecione</option><option>Solteiro(a)</option><option>Casado(a)</option><option>Divorciado(a)</option><option>Viúvo(a)</option><option>União estável</option></select>
+      </div>
+      <div class="form-group"><label>Filhos</label><input id="pFilhos" placeholder="Ex: 2 filhos"/></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Onde mora</label><input id="pOnde"/></div>
+      <div class="form-group"><label>Profissão</label><input id="pProf"/></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Telefone</label><input id="pTel" placeholder="(31) 99999-9999"/></div>
+      <div class="form-group"><label>E-mail</label><input id="pEmail" type="email"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="fecharModalPac()">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarPac()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Sessão -->
+<div class="modal-backdrop" id="modalSessao">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-header"><h3 id="sessaoTitulo">Nova sessão</h3><button class="btn btn-ghost btn-sm" onclick="fecharSessao()">✕</button></div>
+    <div class="form-group"><label>Data *</label><input id="sData" type="date"/></div>
+    <div class="form-group"><label>Plano de ação</label><textarea id="sPlano" rows="2" placeholder="O que foi planejado para esta sessão..."></textarea></div>
+    <div class="form-group"><label>Anotações</label><textarea id="sAno" rows="3" placeholder="Registros e observações da sessão..."></textarea></div>
+    <div class="form-group"><label>Feedback</label><textarea id="sFeed" rows="2" placeholder="Feedback geral ou do paciente..."></textarea></div>
+    <div style="background:var(--primary-light);border-radius:10px;padding:14px 16px;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:600;color:var(--primary-dark);margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em">🧠 Conceitualização desta sessão</div>
+      <div class="form-group"><label>Situação</label><textarea id="sSit" rows="2" placeholder="Situação vivenciada..."></textarea></div>
+      <div class="form-group"><label>Pensamento automático</label><textarea id="sPens" rows="2" placeholder="Pensamento automático identificado..."></textarea></div>
+      <div class="form-group"><label>Emoção</label><textarea id="sEmoc" rows="2" placeholder="Emoção sentida..."></textarea></div>
+      <div class="form-group"><label>Comportamento</label><textarea id="sComp" rows="2" placeholder="Comportamento resultante..."></textarea></div>
+      <div class="form-row cols-2">
+        <div class="form-group"><label>Crença intermediária</label><textarea id="sCrencaI" rows="2" placeholder="Crença intermediária..."></textarea></div>
+        <div class="form-group"><label>Crença central</label><textarea id="sCrencaC" rows="2" placeholder="Crença central..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="fecharSessao()">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarSessao()">Salvar sessão</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal confirmar -->
+<div class="modal-backdrop" id="modalConfirm">
+  <div class="modal" style="max-width:400px">
+    <p id="confirmMsg" style="font-size:14px;color:var(--text)"></p>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="fecharConfirm()">Cancelar</button>
+      <button class="btn btn-primary" id="confirmOk">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Registro (abas de conceitualização) -->
+<div class="modal-backdrop" id="modalReg">
+  <div class="modal">
+    <div class="modal-header"><h3 id="regTitulo">Novo registro</h3><button class="btn btn-ghost btn-sm" onclick="fecharReg()">✕</button></div>
+    <div class="form-group"><label>Data</label><input id="regData" type="date"/></div>
+    <div class="form-group"><label id="regLabel">Registro</label><textarea id="regTexto" rows="6"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="fecharReg()">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarReg()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal excluir agendamento de uma série -->
+<div class="modal-backdrop" id="modalExcAg">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header"><h3>Excluir horário</h3><button class="btn btn-ghost btn-sm" onclick="fecharExcAg()">✕</button></div>
+    <p style="font-size:13px;margin-bottom:6px">Este horário faz parte de uma sequência repetida. O que deseja excluir?</p>
+    <div class="modal-footer" style="flex-wrap:wrap">
+      <button class="btn btn-secondary" onclick="fecharExcAg()">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmarExcAg('um')">Só este</button>
+      <button class="btn btn-primary" onclick="confirmarExcAg('serie')">Este e os próximos</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Agendamento -->
+<div class="modal-backdrop" id="modalAg">
+  <div class="modal">
+    <div class="modal-header"><h3 id="agTitulo">Novo agendamento</h3><button class="btn btn-ghost btn-sm" onclick="fecharAg()">✕</button></div>
+    <div id="agErro" class="alert alert-danger hidden"></div>
+    <div class="form-group"><label>Paciente *</label><select id="agPaciente"><option value="">Selecione</option></select></div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Data *</label><input id="agData" type="date" oninput="agRepResumo()"/></div>
+      <div class="form-group"><label>Horário *</label><input id="agHora" type="time" oninput="agRepResumo()"/></div>
+    </div>
+    <div class="form-group"><label>Tipo</label>
+      <select id="agTipo"><option>Sessão de terapia</option><option>Primeira sessão</option><option>Devolutiva</option><option>Retorno</option><option>Outro</option></select>
+    </div>
+    <div id="agRepWrap">
+      <div class="form-row cols-2">
+        <div class="form-group"><label>Repetir</label>
+          <select id="agRep" onchange="agRepChange()"><option value="">Não repetir</option><option value="7">Toda semana</option><option value="14">A cada 15 dias</option><option value="mes">Todo mês</option></select>
+        </div>
+        <div class="form-group" id="agAteWrap"><label>Repetir até</label><input id="agAte" type="date" onchange="agRepResumo()"/></div>
+      </div>
+      <div id="agRepResumo" class="rep-resumo hidden"></div>
+    </div>
+    <div id="agSerieWrap" class="form-group hidden"><label class="chk"><input type="checkbox" id="agAplicarSerie"/> Aplicar também aos próximos horários desta sequência</label></div>
+    <div class="form-group"><label>Observações</label><textarea id="agObs" rows="2"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="fecharAg()">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarAg()">Agendar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// BANCO DE DADOS (localStorage)
+// ═══════════════════════════════════════════
+const DB = {
+  get(c){try{return JSON.parse(localStorage.getItem('p_'+c)||'[]')}catch{return[]}},
+  set(c,d){try{localStorage.setItem('p_'+c,JSON.stringify(d))}catch{}},
+  uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)},
+  getPacientes(){return this.get('pacientes').sort((a,b)=>a.nome.localeCompare(b.nome))},
+  getPaciente(id){return this.get('pacientes').find(p=>p.id===id)||null},
+  addPaciente(d){const l=this.get('pacientes');const n={...d,id:this.uid(),criadoEm:new Date().toISOString()};l.push(n);this.set('pacientes',l);return n.id},
+  updatePaciente(id,d){this.set('pacientes',this.get('pacientes').map(p=>p.id===id?{...p,...d}:p))},
+  deletePaciente(id){this.set('pacientes',this.get('pacientes').filter(p=>p.id!==id));this.set('anamneses',this.get('anamneses').filter(a=>a.pacienteId!==id));this.set('sessoes',this.get('sessoes').filter(s=>s.pacienteId!==id));this.set('registros',this.get('registros').filter(r=>r.pacienteId!==id))},
+  getAnamnese(pid){return this.get('anamneses').find(a=>a.pacienteId===pid)||null},
+  saveAnamnese(pid,tipo,d){const l=this.get('anamneses');const i=l.findIndex(a=>a.pacienteId===pid);if(i>=0)l[i]={...l[i],...d,tipo};else l.push({id:this.uid(),pacienteId:pid,tipo,...d});this.set('anamneses',l)},
+  getSessoes(pid){return this.get('sessoes').filter(s=>s.pacienteId===pid).sort((a,b)=>(b.data||'').localeCompare(a.data||''))},
+  addSessao(d){const l=this.get('sessoes');const n={...d,id:this.uid(),criadoEm:new Date().toISOString()};l.push(n);this.set('sessoes',l)},
+  updateSessao(id,d){this.set('sessoes',this.get('sessoes').map(s=>s.id===id?{...s,...d}:s))},
+  deleteSessao(id){this.set('sessoes',this.get('sessoes').filter(s=>s.id!==id))},
+  getAgendamentos(){return this.get('agendamentos').sort((a,b)=>(a.dataHora||'').localeCompare(b.dataHora||''))},
+  getAgMes(ano,mes){return this.getAgendamentos().filter(a=>{if(!a.dataHora)return false;const d=new Date(a.dataHora);return d.getFullYear()===ano&&d.getMonth()===mes})},
+  addAg(d){const l=this.get('agendamentos');const n={...d,id:this.uid()};l.push(n);this.set('agendamentos',l)},
+  updateAg(id,d){this.set('agendamentos',this.get('agendamentos').map(a=>a.id===id?{...a,...d}:a))},
+  deleteAg(id){this.set('agendamentos',this.get('agendamentos').filter(a=>a.id!==id))},
+  addAgMany(lista){const l=this.get('agendamentos');lista.forEach(a=>l.push({...a,id:this.uid()}));this.set('agendamentos',l)},
+  getRegistros(pid,tipo){return this.get('registros').filter(r=>r.pacienteId===pid&&r.tipo===tipo).sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(b.criadoEm||'').localeCompare(a.criadoEm||''))},
+  addRegistro(d){const l=this.get('registros');l.push({...d,id:this.uid(),criadoEm:new Date().toISOString()});this.set('registros',l)},
+  updateRegistro(id,d){this.set('registros',this.get('registros').map(r=>r.id===id?{...r,...d}:r))},
+  deleteRegistro(id){this.set('registros',this.get('registros').filter(r=>r.id!==id))}
+};
+
+// ═══════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════
+const EMAIL = 'analeticia@email.com';
+const SENHA = '1234';
+
+function doLogin(){
+  const e=document.getElementById('loginEmail').value.trim();
+  const s=document.getElementById('loginSenha').value;
+  const err=document.getElementById('loginErro');
+  if(e===EMAIL&&s===SENHA){
+    try{localStorage.setItem('p_auth','1')}catch{}
+    document.getElementById('pLogin').classList.add('hidden');
+    document.getElementById('pApp').classList.remove('hidden');
+    initApp();
+  } else {
+    err.textContent='E-mail ou senha incorretos.';
+    err.classList.remove('hidden');
+  }
+}
+function doLogout(){try{localStorage.removeItem('p_auth')}catch{}location.reload()}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!document.getElementById('pLogin').classList.contains('hidden'))doLogin()});
+
+// ═══════════════════════════════════════════
+// NAVEGAÇÃO
+// ═══════════════════════════════════════════
+let currentPage='dashboard';
+let currentPacienteId=null;
+let sessaoEditId=null;
+let agEditId=null;
+let mesAtual=new Date();mesAtual.setDate(1);
+let diaSel=new Date();
+
+function navTo(page,id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(n=>n.classList.remove('active'));
+  currentPage=page;
+  const el=document.getElementById('page-'+page);
+  if(el)el.classList.add('active');
+  const nav=document.getElementById('nav-'+page);
+  if(nav)nav.classList.add('active');
+  if(page==='dashboard')renderDashboard();
+  else if(page==='pacientes')renderPacientes();
+  else if(page==='agenda')renderAgenda();
+  else if(page==='paciente'&&id){currentPacienteId=id;renderPacienteDetalhe();}
+}
+
+// ═══════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const DIAS_FULL=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const DIAS_SEM=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+function fmt2(n){return String(n).padStart(2,'0')}
+function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let confirmCb=null;
+function confirmar(msg,cb){confirmCb=cb;document.getElementById('confirmMsg').textContent=msg;document.getElementById('modalConfirm').classList.add('open')}
+function fecharConfirm(){document.getElementById('modalConfirm').classList.remove('open');confirmCb=null}
+document.addEventListener('click',e=>{if(e.target.id==='confirmOk'){const cb=confirmCb;fecharConfirm();if(cb)cb()}});
+function toast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+function fmtData(s){if(!s)return'—';const[a,m,d]=s.split('-');return`${d}/${m}/${a}`}
+function mesmoDia(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate()}
+function isHoje(d){return mesmoDia(d,new Date())}
+function iniciais(n){return(n||'?').split(' ').slice(0,2).map(x=>x[0]).join('').toUpperCase()}
+function avatar(n,s=38){return`<div class="avatar" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.33)}px">${iniciais(n)}</div>`}
+
+// ═══════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════
+function renderDashboard(){
+  const hoje=new Date();
+  const h=hoje.getHours();
+  document.getElementById('saudacao').textContent=`${h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}, Ana Letícia 👋`;
+  document.getElementById('dataHoje').textContent=`${DIAS_FULL[hoje.getDay()]}, ${hoje.getDate()} de ${MESES[hoje.getMonth()]} de ${hoje.getFullYear()}`;
+  const pacs=DB.getPacientes();
+  const ags=DB.getAgendamentos().map(a=>({...a,dt:new Date(a.dataHora)}));
+  const agHoje=ags.filter(a=>isHoje(a.dt));
+  const ini=new Date(hoje);ini.setDate(hoje.getDate()-hoje.getDay());
+  const fim=new Date(ini);fim.setDate(ini.getDate()+6);
+  const agSem=ags.filter(a=>a.dt>=ini&&a.dt<=fim);
+  const prox=ags.filter(a=>a.dt>=hoje).slice(0,5);
+  document.getElementById('stats').innerHTML=[
+    {l:'Pacientes',v:pacs.length,c:'var(--primary)'},{l:'Sessões hoje',v:agHoje.length,c:'#1D9E75'},
+    {l:'Esta semana',v:agSem.length,c:'#BA7517'},{l:'Total sessões',v:ags.length,c:'var(--text-s)'}
+  ].map(s=>`<div class="stat-card"><div class="stat-label">${s.l}</div><div class="stat-num" style="color:${s.c}">${s.v}</div></div>`).join('');
+  const pEl=document.getElementById('dashProximas');
+  pEl.innerHTML=prox.length?prox.map(a=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:.5px solid var(--border)">
+      <div style="width:44px;height:44px;border-radius:10px;background:${isHoje(a.dt)?'var(--primary-light)':'var(--bg)'};display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
+        <span style="font-size:9px;font-weight:600;color:${isHoje(a.dt)?'var(--primary)':'var(--text-m)'};line-height:1">${isHoje(a.dt)?'Hoje':a.dt.getDate()+' '+MESES[a.dt.getMonth()].slice(0,3)}</span>
+        <span style="font-size:12px;font-weight:600;color:${isHoje(a.dt)?'var(--primary-dark)':'var(--text)'}">${fmt2(a.dt.getHours())}:${fmt2(a.dt.getMinutes())}</span>
+      </div>
+      <div><div style="font-size:14px;font-weight:500">${a.pacienteNome||'—'}${a.serieId?' 🔁':''}</div><div style="font-size:12px;color:var(--text-m)">${a.tipo||'Sessão'}</div></div>
+    </div>`).join(''):`<div class="empty"><p>Nenhuma sessão agendada</p></div>`;
+  const rEl=document.getElementById('dashRecentes');
+  rEl.innerHTML=pacs.slice(0,5).length?pacs.slice(0,5).map(p=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:.5px solid var(--border);cursor:pointer" onclick="navTo('paciente','${p.id}')">
+      ${avatar(p.nome)}<div style="flex:1"><div style="font-size:14px;font-weight:500;color:var(--text)">${p.nome}</div><div style="font-size:12px;color:var(--text-m)">${p.profissao||'—'} · ${p.tipo==='adolescente'?'Adolescente':'Adulto'}</div></div>
+      <span style="font-size:18px">›</span>
+    </div>`).join(''):`<div class="empty"><p>Nenhum paciente cadastrado</p></div>`;
+}
+
+// ═══════════════════════════════════════════
+// PACIENTES
+// ═══════════════════════════════════════════
+let pacEditId=null;
+function renderPacientes(){
+  const todos=DB.getPacientes();
+  document.getElementById('pacSubtitulo').textContent=`${todos.length} paciente${todos.length!==1?'s':''} cadastrado${todos.length!==1?'s':''}`;
+  renderListaPac(todos);
+}
+function renderListaPac(lista){
+  const el=document.getElementById('listaPac');
+  if(!lista.length){el.innerHTML=`<div class="card"><div class="empty"><p>Nenhum paciente encontrado</p><button class="btn btn-primary mt-4" onclick="abrirModalPac()">+ Novo paciente</button></div></div>`;return}
+  el.innerHTML=`<div class="card" style="padding:0;overflow:hidden">${lista.map(p=>`
+    <div class="list-row" onclick="navTo('paciente','${p.id}')">
+      ${avatar(p.nome,40)}
+      <div style="flex:1"><div style="font-size:14px;font-weight:500;color:var(--text)">${p.nome}</div><div style="font-size:12px;color:var(--text-m)">${p.cpf?'CPF: '+p.cpf+' · ':''}${p.profissao||''}</div></div>
+      <span class="badge ${p.tipo==='adolescente'?'badge-warning':'badge-purple'}">${p.tipo==='adolescente'?'Adolescente':'Adulto'}</span>
+      <span style="font-size:18px;color:var(--text-m)">›</span>
+    </div>`).join('')}</div>`;
+}
+function filtrarPac(){
+  const q=document.getElementById('buscaPac').value.toLowerCase();
+  renderListaPac(DB.getPacientes().filter(p=>p.nome?.toLowerCase().includes(q)||p.cpf?.includes(q)));
+}
+function abrirModalPac(id){
+  pacEditId=id||null;
+  const p=id?DB.getPaciente(id):{};
+  document.getElementById('modalPacTitulo').textContent=id?'Editar paciente':'Novo paciente';
+  document.getElementById('modalPacErro').classList.add('hidden');
+  ['pTipo','pNome','pCpf','pNasc','pEstCivil','pFilhos','pOnde','pProf','pTel','pEmail'].forEach(fid=>{
+    const map={pTipo:'tipo',pNome:'nome',pCpf:'cpf',pNasc:'dataNascimento',pEstCivil:'estadoCivil',pFilhos:'filhos',pOnde:'ondeMora',pProf:'profissao',pTel:'telefone',pEmail:'email'};
+    document.getElementById(fid).value=p[map[fid]]||'';
+  });
+  if(!id)document.getElementById('pTipo').value='adulto';
+  document.getElementById('modalPac').classList.add('open');
+}
+function fecharModalPac(){document.getElementById('modalPac').classList.remove('open')}
+function salvarPac(){
+  const nome=document.getElementById('pNome').value.trim();
+  if(!nome){document.getElementById('modalPacErro').textContent='Nome obrigatório.';document.getElementById('modalPacErro').classList.remove('hidden');return}
+  const d={nome,tipo:document.getElementById('pTipo').value,cpf:document.getElementById('pCpf').value.trim(),dataNascimento:document.getElementById('pNasc').value,estadoCivil:document.getElementById('pEstCivil').value,filhos:document.getElementById('pFilhos').value.trim(),ondeMora:document.getElementById('pOnde').value.trim(),profissao:document.getElementById('pProf').value.trim(),telefone:document.getElementById('pTel').value.trim(),email:document.getElementById('pEmail').value.trim()};
+  if(pacEditId){DB.updatePaciente(pacEditId,d);fecharModalPac();renderPacienteDetalhe();}
+  else{DB.addPaciente(d);fecharModalPac();renderPacientes();}
+}
+
+// ═══════════════════════════════════════════
+// PACIENTE DETALHE
+// ═══════════════════════════════════════════
+function renderPacienteDetalhe(){
+  const p=DB.getPaciente(currentPacienteId);
+  if(!p){navTo('pacientes');return}
+  // Cabeçalho
+  document.getElementById('pacCabecalho').innerHTML=`
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+      <div class="avatar" style="width:54px;height:54px;font-size:18px">${iniciais(p.nome)}</div>
+      <div style="flex:1">
+        <h1 style="font-size:21px;margin-bottom:4px">${p.nome}</h1>
+        <div style="display:flex;gap:10px;align-items:center">
+          <span class="badge ${p.tipo==='adolescente'?'badge-warning':'badge-purple'}">${p.tipo==='adolescente'?'Adolescente':'Adulto'}</span>
+          ${p.profissao?`<span style="font-size:12px;color:var(--text-m)">${p.profissao}</span>`:''}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="abrirNovoAg('${p.id}')">📅 Agendar</button>
+        <button class="btn btn-secondary btn-sm" onclick="abrirModalPac('${p.id}')">✏️ Editar</button>
+        <button class="btn btn-danger btn-sm" onclick="excluirPac('${p.id}')">🗑️ Excluir</button>
+      </div>
+    </div>`;
+  const abas=[
+    {k:'ficha',l:'📋 Ficha'},{k:'anamnese',l:'📝 Anamnese'},{k:'conceitualizacao',l:'🧠 Conceitualização'},
+    ...ABAS_REG.map(a=>({k:'reg_'+a.k,l:a.ico+' '+a.l})),
+    {k:'sessoes',l:'📅 Sessões',id:'tabSessoes'},{k:'documentos',l:'📄 Documentos'}
+  ];
+  document.getElementById('pacTabs').innerHTML=abas.map(a=>`<button class="tab-btn" ${a.id?`id="${a.id}"`:''} onclick="setAba('${a.k}',this)">${a.l}</button>`).join('');
+  setAba('ficha',document.querySelector('#pacTabs .tab-btn'));
+}
+function excluirPac(id){
+  confirmar('Excluir este paciente? Todos os dados serão perdidos.',()=>{DB.deletePaciente(id);navTo('pacientes')});
+}
+function setAba(aba,btn){
+  document.querySelectorAll('.aba-pane').forEach(el=>el.classList.add('hidden'));
+  document.querySelectorAll('#pacTabs .tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const reg=ABAS_REG.find(a=>'reg_'+a.k===aba);
+  const painel={ficha:'abaFicha',anamnese:'abaAnamnese',conceitualizacao:'abaConcitualizacao',sessoes:'abaSessoes',documentos:'abaDocumentos'}[aba]||'abaRegistros';
+  document.getElementById(painel).classList.remove('hidden');
+  if(aba==='ficha')renderFicha();
+  else if(aba==='anamnese')renderAnamnese();
+  else if(aba==='conceitualizacao')renderConcitualizacao();
+  else if(reg)renderRegistros(reg.k);
+  else if(aba==='sessoes')renderSessoes();
+  else if(aba==='documentos')renderDocumentos();
+}
+function renderFicha(){
+  const p=DB.getPaciente(currentPacienteId);
+  const campos=[['CPF',p.cpf],['Nascimento',fmtData(p.dataNascimento)],['Estado civil',p.estadoCivil],['Filhos',p.filhos],['Onde mora',p.ondeMora],['Profissão',p.profissao],['Telefone',p.telefone],['E-mail',p.email]];
+  document.getElementById('abaFicha').innerHTML=`<div class="card"><h3 style="margin-bottom:18px;font-size:15px">Dados pessoais</h3><div class="grid-2">${campos.map(([l,v])=>`<div style="margin-bottom:12px"><div style="font-size:11px;color:var(--text-m);margin-bottom:2px">${l}</div><div style="font-size:14px;font-weight:${v?500:400};color:${v?'var(--text)':'var(--text-m)'}">${v||'—'}</div></div>`).join('')}</div></div>`;
+}
+
+// ─── Anamnese ────────────────────────────────────────────
+const SEC_ADULTO=[
+  {t:'1. Queixa principal',c:[{k:'queixa',l:'O que te trouxe à terapia?'},{k:'expectativas',l:'O que espera da terapia?'}]},
+  {t:'2. História do problema',c:[{k:'historiaProb',l:'Quando iniciou? O que acontecia?'},{k:'tentativas',l:'Já tentou resolver de alguma forma?'}]},
+  {t:'3. História familiar',c:[{k:'familia',l:'Como era sua família de origem?'},{k:'relPais',l:'Relacionamento com os pais?'},{k:'histFamMental',l:'Histórico de saúde mental na família?'}]},
+  {t:'4. Desenvolvimento e vida',c:[{k:'infancia',l:'Como descreve sua infância e adolescência?'},{k:'eventos',l:'Eventos marcantes ou traumas'}]},
+  {t:'5. Relacionamentos',c:[{k:'relAtual',l:'Situação amorosa atual'},{k:'amizades',l:'Como são suas amizades e vida social?'}]},
+  {t:'6. Saúde física',c:[{k:'doencas',l:'Doenças crônicas ou condições de saúde'},{k:'medicamentos',l:'Medicamentos em uso'},{k:'sono',l:'Como está o sono?'},{k:'alimentacao',l:'Como está a alimentação?'}]},
+  {t:'7. Saúde mental',c:[{k:'diagnosticos',l:'Diagnósticos anteriores'},{k:'terapiaAnt',l:'Já fez terapia antes? Como foi?'},{k:'autoestima',l:'Como você se vê?'}]},
+  {t:'8. Uso de substâncias',c:[{k:'alcool',l:'Álcool — frequência e quantidade'},{k:'substancias',l:'Outras substâncias'}]},
+  {t:'9. Trabalho',c:[{k:'trabalho',l:'Como é sua relação com o trabalho?'},{k:'satisfacaoProf',l:'Nível de satisfação profissional'}]},
+  {t:'10. Objetivos',c:[{k:'objetivos',l:'Principais objetivos para a terapia'},{k:'obsFinais',l:'Observações finais'}]},
+];
+const SEC_ADOL=[
+  {t:'1. Identificação e queixa',c:[{k:'idadeAdol',l:'Idade',tp:'number'},{k:'serie',l:'Série escolar',tp:'text'},{k:'queixaAdol',l:'O que trouxe à terapia?'},{k:'quemEnc',l:'Quem encaminhou?',tp:'text'}]},
+  {t:'2. Contexto familiar',c:[{k:'comFam',l:'Com quem mora?'},{k:'relPaisAdol',l:'Relacionamento com os pais'},{k:'conflitos',l:'Há conflitos em casa?'}]},
+  {t:'3. Vida escolar',c:[{k:'desempenho',l:'Como está o desempenho escolar?'},{k:'relEscola',l:'Relacionamentos na escola'},{k:'bullying',l:'Já sofreu ou praticou bullying?'}]},
+  {t:'4. Aspectos emocionais',c:[{k:'humor',l:'Como costuma estar o humor?'},{k:'ansiedade',l:'Situações que causam ansiedade ou medo'},{k:'autoestimaAdol',l:'Como se vê? Autoestima'}]},
+  {t:'5. Tecnologia e rotina',c:[{k:'telas',l:'Quanto tempo usa telas por dia?'},{k:'redeSocial',l:'Redes sociais — como usa e como se sente?'},{k:'rotina',l:'Como é a rotina diária?'}]},
+  {t:'6. Saúde mental',c:[{k:'autolesao',l:'Já se machucou intencionalmente?'},{k:'pensNeg',l:'Pensamentos negativos frequentes?'},{k:'terapiaAdol',l:'Já fez acompanhamento psicológico?'}]},
+  {t:'7. Potencialidades',c:[{k:'talentos',l:'Talentos e qualidades'},{k:'hobbies',l:'O que gosta de fazer?'},{k:'objetivosAdol',l:'O que espera da terapia?'}]},
+];
+function renderAnamnese(){
+  const p=DB.getPaciente(currentPacienteId);
+  const secs=p.tipo==='adolescente'?SEC_ADOL:SEC_ADULTO;
+  const dados=DB.getAnamnese(currentPacienteId)||{};
+  document.getElementById('abaAnamnese').innerHTML=secs.map((s,i)=>`
+    <div class="accordion open" id="acc${i}">
+      <div class="accordion-head" onclick="togAcc(${i})"><span>${s.t}</span><span id="accIco${i}">▲</span></div>
+      <div class="accordion-body">
+        ${s.c.map(c=>`<div class="form-group"><label>${c.l}</label>${c.tp?`<input type="${c.tp}" id="ana_${c.k}" value="${dados[c.k]||''}"/>`:`<textarea id="ana_${c.k}" rows="3">${dados[c.k]||''}</textarea>`}</div>`).join('')}
+      </div>
+    </div>`).join('')+`
+    <div style="display:flex;justify-content:flex-end;margin-top:16px;gap:12px;align-items:center">
+      <span id="msgSalvo" style="font-size:13px;color:var(--success);display:none">✓ Salvo!</span>
+      <button class="btn btn-primary" onclick="salvarAnamnese()">Salvar anamnese</button>
+    </div>`;
+}
+function togAcc(i){
+  const el=document.getElementById('acc'+i);el.classList.toggle('open');
+  document.getElementById('accIco'+i).textContent=el.classList.contains('open')?'▲':'▼';
+}
+function salvarAnamnese(){
+  const p=DB.getPaciente(currentPacienteId);
+  const secs=p.tipo==='adolescente'?SEC_ADOL:SEC_ADULTO;
+  const d={};secs.forEach(s=>s.c.forEach(c=>{const el=document.getElementById('ana_'+c.k);if(el)d[c.k]=el.value}));
+  DB.saveAnamnese(currentPacienteId,p.tipo||'adulto',d);
+  const m=document.getElementById('msgSalvo');m.style.display='inline';setTimeout(()=>m.style.display='none',2500);
+}
+
+// ─── Sessões ─────────────────────────────────────────────
+function renderSessoes(){
+  const sessoes=DB.getSessoes(currentPacienteId);
+  document.getElementById('tabSessoes').textContent=`📅 Sessões (${sessoes.length})`;
+  document.getElementById('abaSessoes').innerHTML=`
+    <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+      <button class="btn btn-primary" onclick="abrirNovaSessao()">+ Nova sessão</button>
+    </div>
+    ${!sessoes.length?`<div class="card"><div class="empty"><p>Nenhuma sessão registrada</p></div></div>`:
+    sessoes.map(s=>`
+      <div class="session-card">
+        <div class="session-head" onclick="togSessao('${s.id}')">
+          <div style="width:40px;height:40px;border-radius:10px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;flex-shrink:0">📄</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:500">Sessão — ${fmtData(s.data)}</div>
+            <div style="font-size:12px;color:var(--text-m);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:350px">${s.anotacoes||'Sem anotações'}</div>
+          </div>
+          <div style="display:flex;gap:6px" onclick="event.stopPropagation()">
+            <button class="btn btn-ghost btn-sm" onclick="editarSessao('${s.id}')">✏️</button>
+            <button class="btn btn-danger btn-sm" onclick="excluirSessao('${s.id}')">🗑️</button>
+          </div>
+        </div>
+        <div class="session-body" id="sb_${s.id}">
+          ${s.planoDeAcao?`<div style="margin-bottom:10px"><div style="font-size:11px;font-weight:600;color:var(--text-m);text-transform:uppercase;margin-bottom:4px">Plano de ação</div><p style="font-size:13px;white-space:pre-wrap;color:var(--text)">${s.planoDeAcao}</p></div>`:''}
+          ${s.anotacoes?`<div style="margin-bottom:10px"><div style="font-size:11px;font-weight:600;color:var(--text-m);text-transform:uppercase;margin-bottom:4px">Anotações</div><p style="font-size:13px;white-space:pre-wrap;color:var(--text)">${s.anotacoes}</p></div>`:''}
+          ${s.feedback?`<div style="margin-bottom:10px"><div style="font-size:11px;font-weight:600;color:var(--text-m);text-transform:uppercase;margin-bottom:4px">Feedback</div><p style="font-size:13px;white-space:pre-wrap;color:var(--text)">${s.feedback}</p></div>`:''}
+          ${(s.situacao||s.pensamento||s.emocao||s.comportamento||s.crencaInter||s.crencaCentral)?`
+          <div style="background:var(--primary-light);border-radius:10px;padding:12px 14px;margin-top:10px">
+            <div style="font-size:11px;font-weight:600;color:var(--primary-dark);text-transform:uppercase;margin-bottom:10px">🧠 Conceitualização</div>
+            ${s.situacao?`<div style="margin-bottom:8px"><div style="font-size:11px;color:var(--primary-dark);font-weight:600;margin-bottom:2px">Situação</div><p style="font-size:13px;color:var(--text)">${s.situacao}</p></div>`:''}
+            ${s.pensamento?`<div style="margin-bottom:8px"><div style="font-size:11px;color:var(--primary-dark);font-weight:600;margin-bottom:2px">Pensamento automático</div><p style="font-size:13px;color:var(--text)">${s.pensamento}</p></div>`:''}
+            ${s.emocao?`<div style="margin-bottom:8px"><div style="font-size:11px;color:var(--primary-dark);font-weight:600;margin-bottom:2px">Emoção</div><p style="font-size:13px;color:var(--text)">${s.emocao}</p></div>`:''}
+            ${s.comportamento?`<div style="margin-bottom:8px"><div style="font-size:11px;color:var(--primary-dark);font-weight:600;margin-bottom:2px">Comportamento</div><p style="font-size:13px;color:var(--text)">${s.comportamento}</p></div>`:''}
+            ${s.crencaInter?`<div style="margin-bottom:8px"><div style="font-size:11px;color:var(--primary-dark);font-weight:600;margin-bottom:2px">Crença intermediária</div><p style="font-size:13px;color:var(--text)">${s.crencaInter}</p></div>`:''}
+            ${s.crencaCentral?`<div><div style="font-size:11px;color:var(--primary-dark);font-weight:600;margin-bottom:2px">Crença central</div><p style="font-size:13px;color:var(--text)">${s.crencaCentral}</p></div>`:''}
+          </div>`:''}
+        </div>
+      </div>`).join('')}`;
+}
+function togSessao(id){const el=document.getElementById('sb_'+id);el.style.display=el.style.display==='block'?'none':'block'}
+function abrirNovaSessao(){
+  sessaoEditId=null;document.getElementById('sessaoTitulo').textContent='Nova sessão';
+  document.getElementById('sData').value=new Date().toISOString().slice(0,10);
+  ['sPlano','sAno','sFeed','sSit','sPens','sEmoc','sComp','sCrencaI','sCrencaC'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('modalSessao').classList.add('open');
+}
+function editarSessao(id){
+  const s=DB.getSessoes(currentPacienteId).find(x=>x.id===id);if(!s)return;
+  sessaoEditId=id;document.getElementById('sessaoTitulo').textContent='Editar sessão';
+  document.getElementById('sData').value=s.data||'';
+  document.getElementById('sPlano').value=s.planoDeAcao||'';
+  document.getElementById('sAno').value=s.anotacoes||'';
+  document.getElementById('sFeed').value=s.feedback||'';
+  document.getElementById('sSit').value=s.situacao||'';
+  document.getElementById('sPens').value=s.pensamento||'';
+  document.getElementById('sEmoc').value=s.emocao||'';
+  document.getElementById('sComp').value=s.comportamento||'';
+  document.getElementById('sCrencaI').value=s.crencaInter||'';
+  document.getElementById('sCrencaC').value=s.crencaCentral||'';
+  document.getElementById('modalSessao').classList.add('open');
+}
+function fecharSessao(){document.getElementById('modalSessao').classList.remove('open')}
+function salvarSessao(){
+  const d={
+    data:document.getElementById('sData').value,
+    planoDeAcao:document.getElementById('sPlano').value,
+    anotacoes:document.getElementById('sAno').value,
+    feedback:document.getElementById('sFeed').value,
+    situacao:document.getElementById('sSit').value,
+    pensamento:document.getElementById('sPens').value,
+    emocao:document.getElementById('sEmoc').value,
+    comportamento:document.getElementById('sComp').value,
+    crencaInter:document.getElementById('sCrencaI').value,
+    crencaCentral:document.getElementById('sCrencaC').value,
+    pacienteId:currentPacienteId,
+    pacienteNome:DB.getPaciente(currentPacienteId)?.nome||''
+  };
+  if(sessaoEditId)DB.updateSessao(sessaoEditId,d);else DB.addSessao(d);
+  fecharSessao();renderSessoes();
+}
+function excluirSessao(id){confirmar('Excluir esta sessão?',()=>{DB.deleteSessao(id);renderSessoes()})}
+
+// ═══════════════════════════════════════════
+// AGENDA
+// ═══════════════════════════════════════════
+function renderAgenda(){
+  document.getElementById('semLabels').innerHTML=DIAS_SEM.map(d=>`<div class="cal-day-label">${d}</div>`).join('');
+  atualizarSelectPacientes();
+  renderCal();
+}
+function atualizarSelectPacientes(){
+  const sel=document.getElementById('agPaciente');
+  sel.innerHTML='<option value="">Selecione um paciente</option>';
+  DB.getPacientes().forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.nome;sel.appendChild(o)});
+}
+function renderCal(){
+  const ags=DB.getAgMes(mesAtual.getFullYear(),mesAtual.getMonth()).map(a=>({...a,dt:new Date(a.dataHora)}));
+  document.getElementById('tituloMes').textContent=`${MESES[mesAtual.getMonth()]} ${mesAtual.getFullYear()}`;
+  const offset=new Date(mesAtual.getFullYear(),mesAtual.getMonth(),1).getDay();
+  const dias=new Date(mesAtual.getFullYear(),mesAtual.getMonth()+1,0).getDate();
+  let html='';
+  for(let i=0;i<offset;i++)html+='<div></div>';
+  for(let d=1;d<=dias;d++){
+    const dia=new Date(mesAtual.getFullYear(),mesAtual.getMonth(),d);
+    const tem=ags.some(a=>mesmoDia(a.dt,dia));
+    const cls=['cal-day',isHoje(dia)?'today':'',mesmoDia(dia,diaSel)?'selected':''].filter(Boolean).join(' ');
+    html+=`<button class="${cls}" onclick="selDia(${d})">${d}${tem?'<span class="cal-dot"></span>':''}</button>`;
+  }
+  document.getElementById('calGrid').innerHTML=html;
+  renderDia();
+}
+function selDia(d){diaSel=new Date(mesAtual.getFullYear(),mesAtual.getMonth(),d);renderCal()}
+function mudarMes(delta){mesAtual=new Date(mesAtual.getFullYear(),mesAtual.getMonth()+delta,1);renderCal()}
+function renderDia(){
+  document.getElementById('tituloDia').textContent=`${DIAS_FULL[diaSel.getDay()]}, ${diaSel.getDate()} de ${MESES[diaSel.getMonth()]}`;
+  const doDia=DB.getAgMes(mesAtual.getFullYear(),mesAtual.getMonth()).filter(a=>{const d=new Date(a.dataHora);return mesmoDia(d,diaSel)}).sort((a,b)=>a.dataHora.localeCompare(b.dataHora));
+  document.getElementById('subDia').textContent=`${doDia.length} sessão${doDia.length!==1?'ões':''} agendada${doDia.length!==1?'s':''}`;
+  const el=document.getElementById('listaDia');
+  if(!doDia.length){el.innerHTML=`<div style="text-align:center;padding:32px 0;color:var(--text-m)"><p style="font-size:12px">Nenhuma sessão neste dia</p><button class="btn btn-secondary btn-sm mt-4" onclick="abrirNovoAg()">+ Agendar</button></div>`;return}
+  el.innerHTML=doDia.map(a=>{const dt=new Date(a.dataHora);return`
+    <div style="background:var(--bg);border-radius:10px;padding:11px 13px;margin-bottom:9px;border-left:3px solid var(--primary)">
+      <div class="flex items-center justify-between">
+        <span style="font-size:13px;font-weight:600;color:var(--primary)">🕐 ${fmt2(dt.getHours())}:${fmt2(dt.getMinutes())}</span>
+        <div class="flex gap-2">
+          <button class="btn btn-ghost btn-sm" onclick="editarAg('${a.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="excluirAg('${a.id}')">🗑️</button>
+        </div>
+      </div>
+      <div style="font-size:13px;font-weight:500;margin-top:5px">${a.pacienteNome||'—'}</div>
+      ${a.tipo?`<div style="font-size:11px;color:var(--text-m)">${a.tipo}${a.serieId?' · 🔁 '+(REP_LABEL[a.serieRegra]||'Repete'):''}</div>`:''}
+      ${a.observacoes?`<div style="font-size:11px;color:var(--text-m);margin-top:2px">${a.observacoes}</div>`:''}
+    </div>`}).join('');
+}
+// ─── Horários recorrentes ─────────────────────────────────
+const REP_LABEL={'7':'Toda semana','14':'A cada 15 dias','mes':'Todo mês'};
+const MAX_REP=104;
+let agEditOrig=null;
+let agDelId=null;
+
+function gerarDatas(base,rep,fim){
+  const out=[];
+  const dia=base.getDate(),h=base.getHours(),mi=base.getMinutes();
+  for(let i=0;i<MAX_REP;i++){
+    let d;
+    if(rep==='mes'){
+      const alvo=new Date(base.getFullYear(),base.getMonth()+i,1);
+      const ult=new Date(alvo.getFullYear(),alvo.getMonth()+1,0).getDate();
+      d=new Date(alvo.getFullYear(),alvo.getMonth(),Math.min(dia,ult),h,mi);
+    }else{
+      d=new Date(base.getFullYear(),base.getMonth(),dia+i*Number(rep),h,mi);
+    }
+    if(d>fim)break;
+    out.push(d);
+  }
+  return out;
+}
+function agRepChange(){
+  const rep=document.getElementById('agRep').value;
+  const ate=document.getElementById('agAte');
+  ate.disabled=!rep;
+  if(!rep)ate.value='';
+  else if(!ate.value){
+    const dt=document.getElementById('agData').value;
+    if(dt){const[y,m,d]=dt.split('-').map(Number);const f=new Date(y,m-1+3,d);ate.value=`${f.getFullYear()}-${fmt2(f.getMonth()+1)}-${fmt2(f.getDate())}`}
+  }
+  agRepResumo();
+}
+function agRepResumo(){
+  const el=document.getElementById('agRepResumo');
+  const rep=document.getElementById('agRep').value,data=document.getElementById('agData').value,hora=document.getElementById('agHora').value,ate=document.getElementById('agAte').value;
+  if(agEditId||!rep||!data||!hora||!ate){el.classList.add('hidden');return}
+  const[y,m,d]=data.split('-').map(Number),[h,mi]=hora.split(':').map(Number),[ay,am,ad]=ate.split('-').map(Number);
+  const base=new Date(y,m-1,d,h,mi);
+  const lista=gerarDatas(base,rep,new Date(ay,am-1,ad,23,59,59));
+  const dow=base.getDay(),art=(dow===0||dow===6)?'Todo':'Toda';
+  const quando=rep==='7'?`${art} ${DIAS_FULL[dow]}`:rep==='14'?`A cada 15 dias (${DIAS_FULL[dow]})`:`Todo dia ${d}`;
+  el.textContent=lista.length?`🔁 ${quando} às ${hora} — ${lista.length} horário${lista.length!==1?'s':''} até ${fmtData(ate)}`:'A data final precisa ser depois do primeiro horário.';
+  el.classList.remove('hidden');
+}
+function abrirNovoAg(pid){
+  atualizarSelectPacientes();
+  agEditId=null;agEditOrig=null;
+  document.getElementById('agTitulo').textContent='Novo agendamento';
+  document.getElementById('agErro').classList.add('hidden');
+  document.getElementById('agPaciente').value=pid||'';
+  document.getElementById('agData').value=`${diaSel.getFullYear()}-${fmt2(diaSel.getMonth()+1)}-${fmt2(diaSel.getDate())}`;
+  document.getElementById('agHora').value='09:00';
+  document.getElementById('agTipo').selectedIndex=0;
+  document.getElementById('agObs').value='';
+  document.getElementById('agRepWrap').classList.remove('hidden');
+  document.getElementById('agRep').value='';
+  document.getElementById('agAte').value='';
+  document.getElementById('agAte').disabled=true;
+  document.getElementById('agSerieWrap').classList.add('hidden');
+  agRepResumo();
+  document.getElementById('modalAg').classList.add('open');
+}
+function editarAg(id){
+  const a=DB.getAgendamentos().find(x=>x.id===id);if(!a)return;
+  agEditId=id;agEditOrig=a;const dt=new Date(a.dataHora);
+  atualizarSelectPacientes();
+  document.getElementById('agTitulo').textContent='Editar agendamento';
+  document.getElementById('agErro').classList.add('hidden');
+  document.getElementById('agPaciente').value=a.pacienteId||'';
+  document.getElementById('agData').value=`${dt.getFullYear()}-${fmt2(dt.getMonth()+1)}-${fmt2(dt.getDate())}`;
+  document.getElementById('agHora').value=`${fmt2(dt.getHours())}:${fmt2(dt.getMinutes())}`;
+  document.getElementById('agTipo').value=a.tipo||'Sessão de terapia';
+  document.getElementById('agObs').value=a.observacoes||'';
+  document.getElementById('agRepWrap').classList.add('hidden');
+  document.getElementById('agSerieWrap').classList.toggle('hidden',!a.serieId);
+  document.getElementById('agAplicarSerie').checked=false;
+  document.getElementById('modalAg').classList.add('open');
+}
+function fecharAg(){document.getElementById('modalAg').classList.remove('open')}
+function salvarAg(){
+  const erro=msg=>{const e=document.getElementById('agErro');e.textContent=msg;e.classList.remove('hidden')};
+  const pid=document.getElementById('agPaciente').value;
+  const data=document.getElementById('agData').value;
+  const hora=document.getElementById('agHora').value;
+  if(!pid||!data||!hora){erro('Preencha paciente, data e horário.');return}
+  const p=DB.getPaciente(pid);
+  const[ano,mes,dia]=data.split('-').map(Number);const[h,m]=hora.split(':').map(Number);
+  const base=new Date(ano,mes-1,dia,h,m);
+  const comum={pacienteId:pid,pacienteNome:p?.nome||'',tipo:document.getElementById('agTipo').value,observacoes:document.getElementById('agObs').value.trim()};
+
+  if(agEditId){
+    const orig=agEditOrig;
+    DB.updateAg(agEditId,{...comum,dataHora:base.toISOString()});
+    if(orig?.serieId&&document.getElementById('agAplicarSerie').checked){
+      const od=new Date(orig.dataHora);
+      const delta=Math.round((Date.UTC(ano,mes-1,dia)-Date.UTC(od.getFullYear(),od.getMonth(),od.getDate()))/86400000);
+      DB.set('agendamentos',DB.get('agendamentos').map(a=>{
+        if(a.serieId!==orig.serieId||a.id===agEditId||a.dataHora<=orig.dataHora)return a;
+        const d=new Date(a.dataHora);
+        return{...a,...comum,dataHora:new Date(d.getFullYear(),d.getMonth(),d.getDate()+delta,h,m).toISOString()};
+      }));
+    }
+    fecharAg();renderCal();toast('Agendamento atualizado');return;
+  }
+
+  const rep=document.getElementById('agRep').value;
+  let datas=[base],serieId=null;
+  if(rep){
+    const ate=document.getElementById('agAte').value;
+    if(!ate){erro('Escolha até quando o horário deve se repetir.');return}
+    const[ay,am,ad]=ate.split('-').map(Number);
+    datas=gerarDatas(base,rep,new Date(ay,am-1,ad,23,59,59));
+    if(!datas.length){erro('A data final precisa ser depois do primeiro horário.');return}
+    serieId=DB.uid();
+  }
+  const ocupados=new Set(DB.getAgendamentos().map(a=>a.dataHora));
+  const conflitos=datas.filter(d=>ocupados.has(d.toISOString())).length;
+  const gravar=()=>{
+    DB.addAgMany(datas.map(d=>({...comum,dataHora:d.toISOString(),...(serieId?{serieId,serieRegra:rep}:{})})));
+    fecharAg();renderCal();
+    toast(datas.length>1?`${datas.length} horários agendados`:'Horário agendado');
+  };
+  if(conflitos){confirmar(`Já existe sessão marcada em ${conflitos} desses horários. Agendar mesmo assim?`,gravar);return}
+  gravar();
+}
+function excluirAg(id){
+  const a=DB.getAgendamentos().find(x=>x.id===id);if(!a)return;
+  if(a.serieId){agDelId=id;document.getElementById('modalExcAg').classList.add('open');return}
+  confirmar('Excluir este agendamento?',()=>{DB.deleteAg(id);renderCal()});
+}
+function fecharExcAg(){document.getElementById('modalExcAg').classList.remove('open');agDelId=null}
+function confirmarExcAg(modo){
+  const a=DB.getAgendamentos().find(x=>x.id===agDelId);
+  if(a){
+    if(modo==='serie')DB.set('agendamentos',DB.get('agendamentos').filter(x=>!(x.serieId===a.serieId&&x.dataHora>=a.dataHora)));
+    else DB.deleteAg(a.id);
+  }
+  fecharExcAg();renderCal();
+}
+
+// ═══════════════════════════════════════════
+// CONCEITUALIZAÇÃO
+// ═══════════════════════════════════════════
+// Para criar uma nova aba depois, é só adicionar uma linha nesta lista.
+const ABAS_REG=[
+  {k:'pensamento',ico:'💭',l:'Pensamento automático',desc:'Pensamentos que surgem em cada situação, registrados por data.',ph:'Qual foi o pensamento automático?'},
+  {k:'crencaInter',ico:'🧩',l:'Crença intermediária',desc:'Regras e suposições por trás dos pensamentos, registradas por data.',ph:'Qual é a crença intermediária?'},
+  {k:'crencaCentral',ico:'💎',l:'Crença central',desc:'Ideias profundas sobre si, os outros e o mundo, registradas por data.',ph:'Qual é a crença central?'},
+  {k:'problema',ico:'🎯',l:'Problema',desc:'Problemas identificados e trabalhados na terapia, registrados por data.',ph:'Descreva o problema...'},
+];
+let regKey=null,regEditId=null;
+
+function renderConcitualizacao(){
+  const dados=DB.getAnamnese(currentPacienteId)||{};
+  const campo=(k,l,ph)=>`<div class="form-group"><label>${l}</label><textarea id="conc_${k}" rows="3" placeholder="${ph}">${esc(dados[k])}</textarea></div>`;
+  document.getElementById('abaConcitualizacao').innerHTML=`
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+        <div style="width:36px;height:36px;background:var(--primary-light);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px">🧠</div>
+        <div>
+          <h3 style="font-size:15px">Conceitualização cognitiva</h3>
+          <p style="font-size:12px;color:var(--text-m)">Visão geral do paciente. Os registros por data ficam nas abas ao lado.</p>
+        </div>
+      </div>
+      ${campo('concSituacao','Situação','Descreva a situação...')}
+      ${campo('concPensamento','Pensamento automático','Qual o pensamento automático?')}
+      ${campo('concEmocao','Emoção','Qual a emoção sentida?')}
+      ${campo('concComportamento','Comportamento','Qual o comportamento resultante?')}
+      <div class="form-row cols-2">
+        ${campo('concCrencaInter','Crença intermediária','Qual a crença intermediária?')}
+        ${campo('concCrencaCentral','Crença central','Qual a crença central?')}
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:12px;align-items:center;margin-top:8px">
+        <span id="msgSalvoConc" style="font-size:13px;color:var(--success);display:none">✓ Salvo!</span>
+        <button class="btn btn-primary" onclick="salvarConcitualizacao()">Salvar conceitualização</button>
+      </div>
+    </div>`;
+}
+function salvarConcitualizacao(){
+  const campos=['concSituacao','concPensamento','concEmocao','concComportamento','concCrencaInter','concCrencaCentral'];
+  const d={};
+  campos.forEach(k=>{const el=document.getElementById('conc_'+k);if(el)d[k]=el.value});
+  const anamnese=DB.getAnamnese(currentPacienteId)||{};
+  const p=DB.getPaciente(currentPacienteId);
+  DB.saveAnamnese(currentPacienteId,p.tipo||'adulto',{...anamnese,...d});
+  const m=document.getElementById('msgSalvoConc');m.style.display='inline';setTimeout(()=>m.style.display='none',2500);
+}
+
+// ─── Abas de registros (uma por item da conceitualização) ───
+function renderRegistros(k){
+  regKey=k;
+  const cfg=ABAS_REG.find(a=>a.k===k);
+  const lista=DB.getRegistros(currentPacienteId,k);
+  document.getElementById('abaRegistros').innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px">
+      <div><h3 style="font-size:15px">${cfg.ico} ${cfg.l}</h3><p style="font-size:12px;color:var(--text-m)">${cfg.desc}</p></div>
+      <button class="btn btn-primary" onclick="abrirReg()">+ Novo registro</button>
+    </div>
+    ${lista.length?lista.map(r=>`
+      <div class="reg-item">
+        <div class="flex items-center justify-between" style="margin-bottom:2px">
+          <span class="reg-data">${fmtData(r.data)}</span>
+          <div class="flex gap-2">
+            <button class="btn btn-ghost btn-sm" onclick="abrirReg('${r.id}')">✏️</button>
+            <button class="btn btn-danger btn-sm" onclick="excluirReg('${r.id}')">🗑️</button>
+          </div>
+        </div>
+        <div class="reg-texto">${esc(r.texto)}</div>
+      </div>`).join(''):`<div class="card"><div class="empty"><p>Nenhum registro de ${cfg.l.toLowerCase()} ainda</p></div></div>`}`;
+}
+function abrirReg(id){
+  const cfg=ABAS_REG.find(a=>a.k===regKey);
+  const r=id?DB.get('registros').find(x=>x.id===id):null;
+  regEditId=id||null;
+  document.getElementById('regTitulo').textContent=(id?'Editar — ':'Novo registro — ')+cfg.l;
+  document.getElementById('regLabel').textContent=cfg.l;
+  document.getElementById('regTexto').placeholder=cfg.ph;
+  document.getElementById('regData').value=r?.data||new Date().toISOString().slice(0,10);
+  document.getElementById('regTexto').value=r?.texto||'';
+  document.getElementById('modalReg').classList.add('open');
+}
+function fecharReg(){document.getElementById('modalReg').classList.remove('open')}
+function salvarReg(){
+  const texto=document.getElementById('regTexto').value.trim();
+  if(!texto){document.getElementById('regTexto').focus();return}
+  const d={data:document.getElementById('regData').value,texto};
+  if(regEditId)DB.updateRegistro(regEditId,d);
+  else DB.addRegistro({...d,pacienteId:currentPacienteId,tipo:regKey});
+  fecharReg();renderRegistros(regKey);
+}
+function excluirReg(id){confirmar('Excluir este registro?',()=>{DB.deleteRegistro(id);renderRegistros(regKey)})}
+
+// ═══════════════════════════════════════════
+// DOCUMENTOS
+// ═══════════════════════════════════════════
+const DOCS=[
+  {tipo:'declaracao',icon:'📃',titulo:'Declaração',nome:'Declaração',frase:'“A pessoa esteve em atendimento.”'},
+  {tipo:'atestado',icon:'✅',titulo:'Atestado psicológico',nome:'Atestado Psicológico',frase:'“Há uma condição psicológica que justifica determinada informação/necessidade.”'},
+  {tipo:'relatorio',icon:'📝',titulo:'Relatório',nome:'Relatório Psicológico',frase:'“Durante o acompanhamento, foram realizados X procedimentos e observados X aspectos.”'},
+  {tipo:'laudo',icon:'📋',titulo:'Laudo psicológico',nome:'Laudo Psicológico',frase:'“Após uma avaliação psicológica, os dados analisados permitem chegar a determinada conclusão.”'},
+  {tipo:'parecer',icon:'⚖️',titulo:'Parecer',nome:'Parecer Psicológico',frase:'“Diante de uma questão técnica específica, a análise psicológica indica X.”'},
+];
+function renderDocumentos(){
+  document.getElementById('abaDocumentos').innerHTML=`
+    <div style="margin-bottom:14px">
+      <h3 style="font-size:15px;margin-bottom:4px">Documentos</h3>
+      <p style="font-size:13px;color:var(--text-m)">O documento abre em uma janela editável. Complete os campos destacados e use Imprimir / Salvar PDF.</p>
+    </div>
+    <div class="grid-2" style="gap:14px">
+      ${DOCS.map(d=>`
+        <div class="card" style="cursor:pointer" onclick="abrirDocumento('${d.tipo}')">
+          <div style="font-size:32px;margin-bottom:10px">${d.icon}</div>
+          <h4 style="font-size:14px;margin-bottom:4px">${d.titulo}</h4>
+          <p style="font-size:12px;color:var(--text-m);margin-bottom:14px">${d.frase}</p>
+          <button class="btn btn-primary btn-sm">Gerar PDF</button>
+        </div>`).join('')}
+    </div>`;
+}
+function abrirDocumento(tipo){
+  const p=DB.getPaciente(currentPacienteId);
+  const doc=DOCS.find(d=>d.tipo===tipo);
+  const hoje=new Date().toLocaleDateString('pt-BR');
+  const b=t=>`<span class="blank">${t||'__________'}</span>`;
+  const nasc=p.dataNascimento?p.dataNascimento.split('-').reverse().join('/'):'—';
+  const ident=`
+    <h3>Identificação</h3>
+    <p><strong>Paciente:</strong> ${esc(p.nome)}</p>
+    <p><strong>Data de nascimento:</strong> ${nasc}</p>
+    <p><strong>CPF:</strong> ${esc(p.cpf)||'—'}</p>`;
+  const secao=(t,txt)=>`<h3>${t}</h3><p>${b(txt)}</p>`;
+  const textos={
+    declaracao:`
+      <h2>DECLARAÇÃO</h2>
+      <p>Declaro, para os devidos fins, que <strong>${esc(p.nome)}</strong>, portador(a) do CPF <strong>${esc(p.cpf)||'___________'}</strong>, esteve em atendimento psicológico neste consultório na data de ${b(hoje)}, no horário das ${b('__:__')} às ${b('__:__')}.</p>
+      <p>Por ser verdade, firmo a presente declaração.</p>`,
+    atestado:`
+      <h2>ATESTADO PSICOLÓGICO</h2>
+      <p>Atesto, para os devidos fins, que <strong>${esc(p.nome)}</strong>, portador(a) do CPF <strong>${esc(p.cpf)||'___________'}</strong>, apresenta condição psicológica que justifica ${b('informação / necessidade a ser atestada')}.</p>
+      <p><strong>Finalidade:</strong> ${b()}</p>
+      <p>Este atestado é válido para os fins a que se destina.</p>`,
+    relatorio:`
+      <h2>RELATÓRIO PSICOLÓGICO</h2>
+      ${ident}
+      ${secao('Descrição da demanda','motivo do acompanhamento')}
+      ${secao('Procedimentos realizados','procedimentos utilizados durante o acompanhamento')}
+      ${secao('Aspectos observados','aspectos observados ao longo do acompanhamento')}
+      ${secao('Considerações finais','considerações')}`,
+    laudo:`
+      <h2>LAUDO PSICOLÓGICO</h2>
+      ${ident}
+      ${secao('Descrição da demanda','motivo da avaliação e quem a solicitou')}
+      ${secao('Procedimento','instrumentos, técnicas e número de encontros da avaliação')}
+      ${secao('Análise','análise dos dados obtidos na avaliação')}
+      ${secao('Conclusão','conclusão da avaliação psicológica')}`,
+    parecer:`
+      <h2>PARECER PSICOLÓGICO</h2>
+      ${ident}
+      ${secao('Solicitante e questão técnica','quem solicitou e qual é a questão técnica')}
+      ${secao('Análise','análise psicológica da questão apresentada')}
+      ${secao('Parecer','conclusão do parecer')}`
+  };
+  const win=window.open('','_blank');
+  win.document.write(`
+    <!DOCTYPE html><html lang="pt-BR"><head>
+    <meta charset="UTF-8"/>
+    <title>${esc(doc.nome)} — ${esc(p.nome)}</title>
+    <style>
+      body{font-family:'Georgia',serif;padding:0;margin:0;color:#1E1B2E;line-height:1.8}
+      .bar{position:sticky;top:0;background:#2E0A57;color:#fff;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;font-family:Arial,sans-serif;font-size:13px}
+      .bar button{background:#fff;color:#2E0A57;border:none;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer}
+      #doc{padding:50px 60px;max-width:700px;margin:0 auto;outline:none}
+      h2{font-size:18px;text-align:center;color:#4A148C;margin-bottom:24px}
+      h3{font-size:14px;color:#4A148C;margin:18px 0 4px}
+      p{font-size:14px;margin-bottom:6px}
+      .blank{background:#EFE3F8;border-radius:3px;padding:0 6px}
+      .assin{text-align:center;margin-top:60px}
+      @media print{.bar{display:none}#doc{padding:30px 0}.blank{background:none}}
+    </style>
+    </head><body>
+    <div class="bar"><span>Clique no texto para editar antes de imprimir</span><button onclick="window.print()">🖨️ Imprimir / Salvar PDF</button></div>
+    <div id="doc" contenteditable="true">
+      <div style="text-align:center;margin-bottom:30px;font-size:13px;color:#9B94AD">PsicoSystem — Ana Letícia Psicóloga</div>
+      ${textos[tipo]}
+      <div class="assin">
+        <p>_______________________________</p>
+        <p>Ana Letícia — Psicóloga</p>
+        <p style="font-size:12px;color:#666">CRP: ___________</p>
+        <p style="font-size:12px;color:#666">${hoje}</p>
+      </div>
+    </div>
+    </body></html>`);
+  win.document.close();
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+function initApp(){
+  navTo('dashboard');
+}
+
+// Verifica se já está logado
+let logado=false;try{logado=localStorage.getItem('p_auth')==='1'}catch{}
+if(logado){
+  document.getElementById('pLogin').classList.add('hidden');
+  document.getElementById('pApp').classList.remove('hidden');
+  initApp();
+}
+</script>
+</body>
+</html>
